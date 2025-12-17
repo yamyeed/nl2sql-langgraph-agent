@@ -1,0 +1,7 @@
+langchain
+langchain-community
+langgraph
+langchain-openai
+sqlalchemy
+sqlglot
+numpy
