@@ -8,6 +8,15 @@ from agent.db import init_db, DB_PATH
 from agent.graph import build_graph
 from plugins.router import SingleDBRouter
 from plugins.memory import SQLMemory
+from plugins.detect_result import ResultAnomalyDetector
+from plugins.detect_query_behavior import QueryBehaviorDetector
+from plugins.detect_history_drift import HistoryDriftDetector
+
+detectors = [
+    ResultAnomalyDetector(),
+    QueryBehaviorDetector(),
+    HistoryDriftDetector(),
+]
 
 
 def main():
@@ -37,4 +46,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
