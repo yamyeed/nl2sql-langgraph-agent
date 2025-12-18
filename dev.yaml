@@ -1,0 +1,15 @@
+app:
+  name: "nl2sql-langgraph-agent"
+  version: "1.0.0"
+  env: "dev"
+
+llm:
+  model_name: "gpt-4o-mini" # 或 qwen-turbo
+  temperature: 0.0
+
+logging:
+  file_path: "logs/query_audit.jsonl" # 使用 jsonl 方便后续分析
+  enable_console: true
+
+db:
+  uri: "sqlite:///ecommerce.db"
