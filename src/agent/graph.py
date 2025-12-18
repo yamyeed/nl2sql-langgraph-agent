@@ -15,6 +15,8 @@ class AgentState(TypedDict):
     sql: Optional[str]
     result: Optional[str]
     analysis: Optional[str]
+    detections:list
+    context:dict
     db_key: str
     
 from agent.analyst_agent import ResultAnalystAgent
@@ -70,6 +72,20 @@ def build_graph(
     state["analysis"] = analysis
     return state
 
+    def detection_node(state: AgentState):
+    reports = []
+    for detector in detectors:
+        report = detector.detect(
+            question=state["question"],
+            sql=state["sql"],
+            result=state["result"],
+            context=state["context"]
+        )
+        reports.append(report)
+
+    state["detections"] = reports
+    return state
+
 
     graph = StateGraph(AgentState)
     graph.set_entry_point("router")
@@ -81,6 +97,7 @@ def build_graph(
     graph.add_node("explain", explain_node)
     graph.add_node("execute", execute_node)
     graph.add_node("analysis", analysis_node)
+    graph.add_node("detection", detection_node)
     
     graph.add_edge("router", "memory")
     graph.add_edge("memory", "sql_generate")
@@ -88,6 +105,8 @@ def build_graph(
     graph.add_edge("sql_guard", "explain")
     graph.add_edge("explain", "execute")
     graph.add_edge("execute", "analysis")
-    graph.add_edge("analysis", END)
+    graph.add_edge("analysis", "detection")
+    graph.add_edge("detection", END)
+
 
     return graph.compile()
