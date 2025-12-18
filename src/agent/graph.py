@@ -14,6 +14,7 @@ class AgentState(TypedDict):
     question: str
     sql: Optional[str]
     result: Optional[str]
+    analysis: Optional[str]
     db_key: str
 
 
