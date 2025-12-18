@@ -16,7 +16,9 @@ class AgentState(TypedDict):
     result: Optional[str]
     analysis: Optional[str]
     db_key: str
-
+    
+from agent.analyst_agent import ResultAnalystAgent
+analyst_agent = ResultAnalystAgent()
 
 def build_graph(
     db: SQLDatabase,
@@ -58,6 +60,16 @@ def build_graph(
         state["result"] = db.run(state["sql"])
         memory.save(state["question"], state["sql"])
         return state
+   
+    def analysis_node(state: AgentState):
+    analysis = analyst_agent.analyze(
+        question=state["question"],
+        sql=state["sql"],
+        result=state["result"]
+    )
+    state["analysis"] = analysis
+    return state
+
 
     graph = StateGraph(AgentState)
     graph.set_entry_point("router")
@@ -68,12 +80,14 @@ def build_graph(
     graph.add_node("sql_guard", sql_guard_node)
     graph.add_node("explain", explain_node)
     graph.add_node("execute", execute_node)
-
+    graph.add_node("analysis", analysis_node)
+    
     graph.add_edge("router", "memory")
     graph.add_edge("memory", "sql_generate")
     graph.add_edge("sql_generate", "sql_guard")
     graph.add_edge("sql_guard", "explain")
     graph.add_edge("explain", "execute")
-    graph.add_edge("execute", END)
+    graph.add_edge("execute", "analysis")
+    graph.add_edge("analysis", END)
 
     return graph.compile()
