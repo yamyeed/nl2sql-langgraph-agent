@@ -38,7 +38,9 @@ class ConfigManager:
         
         # 简单的目录检查，确保日志目录存在
         log_path = self._config['logging']['file_path']
-        os.makedirs(os.path.dirname(log_path), exist_ok=True)
+        log_dir = os.path.dirname(log_path)
+        if log_dir:
+            os.makedirs(log_dir, exist_ok=True)
 
     @property
     def config(self):

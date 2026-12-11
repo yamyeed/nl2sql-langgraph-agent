@@ -25,8 +25,10 @@ analyst_agent = ResultAnalystAgent()
 def build_graph(
     db: SQLDatabase,
     router: RouterStrategy,
-    memory: SQLMemory
+    memory: SQLMemory,
+    detectors: Optional[list] = None,
 ):
+    detectors = detectors or []
     sql_agent = build_sql_agent(db)
 
     def router_node(state: AgentState):
@@ -64,27 +66,27 @@ def build_graph(
         return state
    
     def analysis_node(state: AgentState):
-    analysis = analyst_agent.analyze(
-        question=state["question"],
-        sql=state["sql"],
-        result=state["result"]
-    )
-    state["analysis"] = analysis
-    return state
-
-    def detection_node(state: AgentState):
-    reports = []
-    for detector in detectors:
-        report = detector.detect(
+        analysis = analyst_agent.analyze(
             question=state["question"],
             sql=state["sql"],
-            result=state["result"],
-            context=state["context"]
+            result=state["result"]
         )
-        reports.append(report)
+        state["analysis"] = analysis
+        return state
 
-    state["detections"] = reports
-    return state
+    def detection_node(state: AgentState):
+        reports = []
+        for detector in detectors:
+            report = detector.detect(
+                question=state["question"],
+                sql=state["sql"],
+                result=state["result"],
+                context=state.get("context", {})
+            )
+            reports.append(report)
+
+        state["detections"] = reports
+        return state
 
 
     graph = StateGraph(AgentState)
